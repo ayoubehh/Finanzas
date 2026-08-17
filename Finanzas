@@ -1,0 +1,2535 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111214">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Patrimonio">
+
+<title>Patrimonio</title>
+
+<style>
+:root{
+  --bg:#0c0d0f;
+  --panel:#15171a;
+  --panel2:#1b1e22;
+  --line:#2b2f34;
+  --text:#f2f3f4;
+  --muted:#9298a1;
+  --accent:#b8c0ca;
+  --good:#b9d8c3;
+  --bad:#e0b7b7;
+}
+
+*{
+  box-sizing:border-box;
+}
+
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+
+button,
+input,
+select{
+  font:inherit;
+}
+
+button{
+  cursor:pointer;
+}
+
+.app{
+  max-width:1100px;
+  margin:auto;
+  padding:24px 18px 100px;
+}
+
+header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:26px;
+}
+
+.brand{
+  font-size:20px;
+  font-weight:650;
+  letter-spacing:.02em;
+}
+
+.date{
+  font-size:12px;
+  color:var(--muted);
+}
+
+nav{
+  display:flex;
+  gap:6px;
+  border-bottom:1px solid var(--line);
+  margin-bottom:24px;
+  overflow:auto;
+}
+
+nav button{
+  background:none;
+  border:0;
+  color:var(--muted);
+  padding:12px 14px;
+  border-bottom:2px solid transparent;
+  white-space:nowrap;
+}
+
+nav button.active{
+  color:var(--text);
+  border-color:var(--accent);
+}
+
+.view{
+  display:none;
+}
+
+.view.active{
+  display:block;
+}
+
+.hero{
+  padding:10px 0 24px;
+  border-bottom:1px solid var(--line);
+}
+
+.label{
+  color:var(--muted);
+  font-size:13px;
+}
+
+.net{
+  font-size:42px;
+  font-weight:700;
+  margin:7px 0;
+}
+
+.sub{
+  font-size:13px;
+  color:var(--muted);
+}
+
+.grid{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:12px;
+  margin:18px 0;
+}
+
+.card{
+  background:var(--panel);
+  border:1px solid var(--line);
+  padding:18px;
+  border-radius:10px;
+}
+
+.card h3{
+  font-size:12px;
+  color:var(--muted);
+  font-weight:500;
+  margin:0 0 9px;
+}
+
+.value{
+  font-size:22px;
+  font-weight:650;
+}
+
+.row{
+  display:flex;
+  justify-content:space-between;
+  gap:15px;
+  align-items:center;
+}
+
+.section{
+  margin-top:25px;
+}
+
+.section h2{
+  font-size:16px;
+  margin:0 0 12px;
+}
+
+.alloc{
+  display:flex;
+  height:12px;
+  border-radius:3px;
+  overflow:hidden;
+  background:#272a2f;
+}
+
+.seg{
+  height:100%;
+}
+
+.allocLegend{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:8px;
+  margin-top:10px;
+  font-size:12px;
+  color:var(--muted);
+}
+
+.dot{
+  display:inline-block;
+  width:8px;
+  height:8px;
+  border-radius:50%;
+  background:var(--accent);
+  margin-right:6px;
+}
+
+.actions{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+}
+
+.btn{
+  border:1px solid var(--line);
+  background:var(--panel2);
+  color:var(--text);
+  padding:10px 13px;
+  border-radius:7px;
+}
+
+.btn.primary{
+  background:#e7e9ec;
+  color:#101113;
+  border-color:#e7e9ec;
+}
+
+.btn.danger{
+  color:#e3bcbc;
+}
+
+.formgrid{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:12px;
+}
+
+.field label{
+  display:block;
+  color:var(--muted);
+  font-size:12px;
+  margin-bottom:6px;
+}
+
+.field input,
+.field select{
+  width:100%;
+  background:#0f1113;
+  border:1px solid var(--line);
+  color:var(--text);
+  padding:10px;
+  border-radius:7px;
+}
+
+.modal{
+  position:fixed;
+  inset:0;
+  background:#000b;
+  display:none;
+  align-items:flex-end;
+  justify-content:center;
+  z-index:10;
+}
+
+.modal.open{
+  display:flex;
+}
+
+.modalBox{
+  width:min(560px,100%);
+  background:var(--panel);
+  border:1px solid var(--line);
+  padding:20px;
+  border-radius:14px 14px 0 0;
+}
+
+.modalBox h2{
+  margin:0 0 18px;
+  font-size:18px;
+}
+
+.notice{
+  font-size:12px;
+  color:var(--muted);
+  line-height:1.5;
+}
+
+.pill{
+  font-size:11px;
+  padding:4px 7px;
+  border:1px solid var(--line);
+  border-radius:20px;
+  color:var(--muted);
+}
+
+.positive{
+  color:var(--good);
+}
+
+.negative{
+  color:var(--bad);
+}
+
+.table{
+  width:100%;
+  border-collapse:collapse;
+}
+
+.table th,
+.table td{
+  text-align:left;
+  padding:12px 8px;
+  border-bottom:1px solid var(--line);
+  font-size:13px;
+}
+
+.table th{
+  color:var(--muted);
+  font-weight:500;
+}
+
+canvas{
+  width:100%;
+  height:260px;
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:10px;
+}
+
+.empty{
+  padding:28px;
+  text-align:center;
+  color:var(--muted);
+  border:1px dashed var(--line);
+  border-radius:8px;
+}
+
+@media(max-width:720px){
+
+  .grid{
+    grid-template-columns:repeat(2,1fr);
+  }
+
+  .allocLegend{
+    grid-template-columns:repeat(2,1fr);
+  }
+
+  .formgrid{
+    grid-template-columns:1fr;
+  }
+
+  .net{
+    font-size:36px;
+  }
+
+  .table th:nth-child(3),
+  .table td:nth-child(3){
+    display:none;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<header>
+  <div class="brand">PATRIMONIO</div>
+  <div class="date" id="today"></div>
+</header>
+
+<nav id="nav">
+
+<button class="active" data-view="home">
+  Resumen
+</button>
+
+<button data-view="analysis">
+  Análisis
+</button>
+
+<button data-view="crypto">
+  Cripto
+</button>
+
+<button data-view="settings">
+  Perfil / Ajustes
+</button>
+
+</nav>
+
+
+<!-- =========================
+     RESUMEN
+========================= -->
+
+<section id="home" class="view active">
+
+<div class="hero">
+
+  <div class="label">
+    Patrimonio neto
+  </div>
+
+  <div class="net" id="netWorth">
+    0,00 €
+  </div>
+
+  <div class="sub" id="netSub">
+    Sin datos registrados
+  </div>
+
+</div>
+
+
+<div class="grid">
+
+<div class="card">
+  <h3>Liquidez</h3>
+  <div class="value" id="liquidity">
+    0,00 €
+  </div>
+</div>
+
+<div class="card">
+  <h3>Inversión</h3>
+  <div class="value" id="investment">
+    0,00 €
+  </div>
+</div>
+
+<div class="card">
+  <h3>Cripto</h3>
+  <div class="value" id="cryptoTotal">
+    0,00 €
+  </div>
+</div>
+
+<div class="card">
+  <h3>Otros</h3>
+  <div class="value" id="other">
+    0,00 €
+  </div>
+</div>
+
+</div>
+
+
+<div class="section">
+
+<h2>
+  Asignación
+</h2>
+
+<div class="alloc" id="alloc"></div>
+
+<div class="allocLegend" id="allocLegend"></div>
+
+</div>
+
+
+<div class="section">
+
+<h2>
+  Acciones rápidas
+</h2>
+
+<div class="actions">
+
+<button class="btn primary" onclick="openTx('in')">
+  Ingresar
+</button>
+
+<button class="btn" onclick="openTx('out')">
+  Retirar
+</button>
+
+<button class="btn" onclick="snapshot()">
+  Guardar snapshot
+</button>
+
+</div>
+
+</div>
+
+
+<div class="section">
+
+<h2>
+  Gastos del mes
+</h2>
+
+<div id="expenses"></div>
+
+</div>
+
+</section>
+
+
+<!-- =========================
+     ANALISIS
+========================= -->
+
+<section id="analysis" class="view">
+
+<div class="section">
+
+<h2>
+  Evolución del patrimonio neto
+</h2>
+
+<canvas
+  id="wealthChart"
+  width="1000"
+  height="260">
+</canvas>
+
+</div>
+
+
+<div class="section">
+
+<h2>
+  Ahorro acumulado
+</h2>
+
+<canvas
+  id="savingChart"
+  width="1000"
+  height="260">
+</canvas>
+
+</div>
+
+
+<div class="section">
+
+<h2>
+  Asignación histórica
+</h2>
+
+<canvas
+  id="allocationChart"
+  width="1000"
+  height="260">
+</canvas>
+
+</div>
+
+
+<div class="section">
+
+<div class="card">
+
+<h3>
+  Proyección lineal
+</h3>
+
+<div
+  class="value"
+  id="projection">
+</div>
+
+<p class="notice">
+  Estimación matemática basada en la variación media
+  de tus snapshots. No es una recomendación financiera.
+</p>
+
+</div>
+
+</div>
+
+</section>
+
+
+<!-- =========================
+     CRIPTO
+========================= -->
+
+<section id="crypto" class="view">
+
+<div class="row">
+
+<div>
+
+<h2>
+  Cripto
+</h2>
+
+<div class="notice">
+  Cotizaciones en vivo mediante CoinGecko cuando haya conexión.
+</div>
+
+</div>
+
+<button class="btn" onclick="refreshCrypto()">
+  Actualizar
+</button>
+
+</div>
+
+
+<div class="section">
+
+<div id="cryptoList"></div>
+
+</div>
+
+
+<div class="section">
+
+<button class="btn primary" onclick="openCrypto()">
+  Añadir compra
+</button>
+
+</div>
+
+</section>
+
+
+<!-- =========================
+     AJUSTES
+========================= -->
+
+<section id="settings" class="view">
+
+<div class="section">
+
+<h2>
+  Cuentas
+</h2>
+
+<div id="accounts"></div>
+
+<button
+  class="btn primary"
+  onclick="openAccount()">
+  Añadir cuenta
+</button>
+
+</div>
+
+
+<div class="section">
+
+<h2>
+  Categorías de gasto
+</h2>
+
+<div id="categories"></div>
+
+<div
+  class="actions"
+  style="margin-top:10px">
+
+<input
+  id="newCat"
+  placeholder="Nueva categoría"
+  style="
+    background:#0f1113;
+    border:1px solid var(--line);
+    color:white;
+    padding:10px;
+    border-radius:7px;
+  "
+>
+
+<button
+  class="btn"
+  onclick="addCategory()">
+  Añadir
+</button>
+
+</div>
+
+</div>
+
+
+<div class="section">
+
+<h2>
+  Datos
+</h2>
+
+<div class="actions">
+
+<button
+  class="btn"
+  onclick="exportData()">
+  Exportar JSON
+</button>
+
+<label class="btn">
+
+  Importar JSON
+
+  <input
+    type="file"
+    id="importFile"
+    accept=".json"
+    hidden
+    onchange="importData(event)"
+  >
+
+</label>
+
+<button
+  class="btn danger"
+  onclick="resetData()">
+  Borrar todos los datos
+</button>
+
+</div>
+
+</div>
+
+
+<div class="section">
+
+<p class="notice">
+
+Los datos se almacenan únicamente en este navegador
+mediante localStorage.
+
+Las acciones/bolsa se mantienen como valor manual
+para evitar depender de claves API.
+
+La cripto sí intenta actualizarse automáticamente.
+
+</p>
+
+</div>
+
+</section>
+
+</div>
+
+
+<!-- =========================
+     MODAL
+========================= -->
+
+<div
+  class="modal"
+  id="modal">
+
+<div class="modalBox">
+
+<div id="modalContent"></div>
+
+</div>
+
+</div>
+
+
+<script>
+
+/* =========================
+   DATOS
+========================= */
+
+const KEY = "patrimonio_app_v1";
+
+let data =
+JSON.parse(localStorage.getItem(KEY) || "null")
+||
+{
+  accounts: [],
+
+  categories: [
+    "Vivienda",
+    "Alimentación",
+    "Transporte",
+    "Ocio",
+    "Compras",
+    "Otros"
+  ],
+
+  transactions: [],
+
+  crypto: [],
+
+  snapshots: []
+};
+
+
+/* =========================
+   UTILIDADES
+========================= */
+
+const eur = n =>
+new Intl.NumberFormat(
+  "es-ES",
+  {
+    style:"currency",
+    currency:"EUR"
+  }
+).format(Number(n) || 0);
+
+
+const sum = array =>
+array.reduce(
+  (x,y) => x + (Number(y) || 0),
+  0
+);
+
+
+const save = () => {
+
+  localStorage.setItem(
+    KEY,
+    JSON.stringify(data)
+  );
+
+  render();
+};
+
+
+/* =========================
+   TOTALES
+========================= */
+
+function totals(){
+
+  let t = {
+    liquidity:0,
+    investment:0,
+    crypto:0,
+    other:0
+  };
+
+  data.accounts.forEach(account => {
+
+    t[account.type] =
+      (t[account.type] || 0)
+      +
+      Number(account.balance || 0);
+
+  });
+
+
+  data.crypto.forEach(coin => {
+
+    t.crypto +=
+      Number(
+        coin.currentValue ||
+        coin.cost ||
+        0
+      );
+
+  });
+
+
+  return t;
+}
+
+
+/* =========================
+   RENDER
+========================= */
+
+function render(){
+
+  document.getElementById("today")
+  .textContent =
+  new Intl.DateTimeFormat(
+    "es-ES",
+    {
+      dateStyle:"long"
+    }
+  ).format(new Date());
+
+
+  const t = totals();
+
+  const net =
+    sum(Object.values(t));
+
+
+  netWorth.textContent =
+    eur(net);
+
+  liquidity.textContent =
+    eur(t.liquidity);
+
+  investment.textContent =
+    eur(t.investment);
+
+  cryptoTotal.textContent =
+    eur(t.crypto);
+
+  other.textContent =
+    eur(t.other);
+
+
+  netSub.textContent =
+    data.snapshots.length
+    ?
+    `Último snapshot: ${
+      new Date(
+        data.snapshots.at(-1).date
+      ).toLocaleDateString("es-ES")
+    }`
+    :
+    "Crea un snapshot para empezar el histórico";
+
+
+  const labels = [
+
+    ["liquidity","Liquidez"],
+
+    ["investment","Inversión"],
+
+    ["crypto","Cripto"],
+
+    ["other","Otros"]
+
+  ];
+
+
+  alloc.innerHTML =
+    labels
+    .map(([key]) => {
+
+      return `
+        <div
+          class="seg"
+          style="
+            width:${
+              net
+              ?
+              Math.max(
+                0,
+                t[key] / net * 100
+              )
+              :
+              0
+            }%
+          ">
+        </div>
+      `;
+
+    })
+    .join("");
+
+
+  allocLegend.innerHTML =
+    labels
+    .map(([key,name]) => {
+
+      return `
+        <div>
+          <span class="dot"></span>
+          ${name}: ${eur(t[key])}
+        </div>
+      `;
+
+    })
+    .join("");
+
+
+  renderExpenses();
+
+  renderAccounts();
+
+  renderCategories();
+
+  renderCrypto();
+
+  drawCharts();
+}
+
+
+/* =========================
+   GASTOS
+========================= */
+
+function renderExpenses(){
+
+  const month =
+    new Date()
+    .toISOString()
+    .slice(0,7);
+
+
+  const expensesByCategory = {};
+
+
+  data.transactions
+
+  .filter(
+    x =>
+    x.type === "out" &&
+    x.date.slice(0,7) === month
+  )
+
+  .forEach(x => {
+
+    expensesByCategory[x.category] =
+      (
+        expensesByCategory[x.category]
+        ||
+        0
+      )
+      +
+      Number(x.amount);
+
+  });
+
+
+  const rows =
+    Object.entries(
+      expensesByCategory
+    )
+    .sort(
+      (a,b) =>
+      b[1] - a[1]
+    );
+
+
+  expenses.innerHTML =
+    rows.length
+
+    ?
+
+    `
+    <table class="table">
+
+      <thead>
+
+        <tr>
+
+          <th>
+            Categoría
+          </th>
+
+          <th>
+            Importe
+          </th>
+
+        </tr>
+
+      </thead>
+
+      <tbody>
+
+        ${
+          rows
+          .map(
+            r => `
+              <tr>
+
+                <td>
+                  ${r[0]}
+                </td>
+
+                <td>
+                  ${eur(r[1])}
+                </td>
+
+              </tr>
+            `
+          )
+          .join("")
+        }
+
+      </tbody>
+
+    </table>
+    `
+
+    :
+
+    `
+      <div class="empty">
+        No hay gastos registrados este mes.
+      </div>
+    `;
+}
+
+
+/* =========================
+   CUENTAS
+========================= */
+
+function renderAccounts(){
+
+  accounts.innerHTML =
+    data.accounts.length
+
+    ?
+
+    `
+    <table class="table">
+
+      <thead>
+
+        <tr>
+
+          <th>
+            Cuenta
+          </th>
+
+          <th>
+            Tipo
+          </th>
+
+          <th>
+            Saldo
+          </th>
+
+          <th></th>
+
+        </tr>
+
+      </thead>
+
+      <tbody>
+
+        ${
+          data.accounts
+          .map(
+            (a,i) => `
+
+            <tr>
+
+              <td>
+                ${esc(a.name)}
+              </td>
+
+              <td>
+                ${a.type}
+              </td>
+
+              <td>
+                ${eur(a.balance)}
+              </td>
+
+              <td>
+
+                <button
+                  class="btn"
+                  onclick="editAccount(${i})">
+                  Editar
+                </button>
+
+                <button
+                  class="btn danger"
+                  onclick="deleteAccount(${i})">
+                  Eliminar
+                </button>
+
+              </td>
+
+            </tr>
+
+            `
+          )
+          .join("")
+        }
+
+      </tbody>
+
+    </table>
+    `
+
+    :
+
+    `
+      <div class="empty">
+        No hay cuentas configuradas.
+      </div>
+    `;
+}
+
+
+function openAccount(index = null){
+
+  const account =
+    index === null
+
+    ?
+
+    {
+      name:"",
+      type:"liquidity",
+      balance:0
+    }
+
+    :
+
+    data.accounts[index];
+
+
+  modalContent.innerHTML = `
+
+    <h2>
+      ${
+        index === null
+        ?
+        "Añadir cuenta"
+        :
+        "Editar cuenta"
+      }
+    </h2>
+
+
+    <div class="formgrid">
+
+      <div class="field">
+
+        <label>
+          Nombre
+        </label>
+
+        <input
+          id="fName"
+          value="${esc(account.name)}"
+        >
+
+      </div>
+
+
+      <div class="field">
+
+        <label>
+          Tipo de activo
+        </label>
+
+        <select id="fType">
+
+          <option value="liquidity">
+            Liquidez
+          </option>
+
+          <option value="investment">
+            Inversión / bolsa
+          </option>
+
+          <option value="other">
+            Otros
+          </option>
+
+        </select>
+
+      </div>
+
+
+      <div class="field">
+
+        <label>
+          Saldo / valor actual (€)
+        </label>
+
+        <input
+          id="fBal"
+          type="number"
+          step="0.01"
+          value="${account.balance}"
+        >
+
+      </div>
+
+    </div>
+
+
+    <div
+      class="actions"
+      style="margin-top:18px">
+
+      <button
+        class="btn primary"
+        onclick="saveAccount(${index})">
+
+        Guardar
+
+      </button>
+
+
+      <button
+        class="btn"
+        onclick="closeModal()">
+
+        Cancelar
+
+      </button>
+
+    </div>
+
+  `;
+
+
+  fType.value =
+    account.type;
+
+
+  modal.classList.add("open");
+}
+
+
+function saveAccount(index){
+
+  const account = {
+
+    name:
+      fName.value.trim()
+      ||
+      "Cuenta",
+
+    type:
+      fType.value,
+
+    balance:
+      Number(fBal.value)
+      ||
+      0
+
+  };
+
+
+  if(index === null){
+
+    data.accounts.push(account);
+
+  }else{
+
+    data.accounts[index] =
+      account;
+
+  }
+
+
+  closeModal();
+
+  save();
+}
+
+
+function editAccount(index){
+
+  openAccount(index);
+
+}
+
+
+function deleteAccount(index){
+
+  if(
+    confirm(
+      "¿Eliminar esta cuenta?"
+    )
+  ){
+
+    data.accounts.splice(
+      index,
+      1
+    );
+
+    save();
+  }
+
+}
+
+
+/* =========================
+   INGRESOS / RETIROS
+========================= */
+
+function openTx(type){
+
+  modalContent.innerHTML = `
+
+    <h2>
+      ${
+        type === "in"
+        ?
+        "Ingresar importe"
+        :
+        "Retirar importe"
+      }
+    </h2>
+
+
+    <div class="formgrid">
+
+
+      <div class="field">
+
+        <label>
+          Cuenta
+        </label>
+
+        <select id="txAccount">
+
+          ${
+            data.accounts
+            .map(
+              (a,i) => `
+                <option value="${i}">
+                  ${esc(a.name)}
+                </option>
+              `
+            )
+            .join("")
+          }
+
+        </select>
+
+      </div>
+
+
+      <div class="field">
+
+        <label>
+          Importe (€)
+        </label>
+
+        <input
+          id="txAmount"
+          type="number"
+          step="0.01"
+        >
+
+      </div>
+
+
+      <div class="field">
+
+        <label>
+          Categoría
+        </label>
+
+        <select id="txCat">
+
+          ${
+            data.categories
+            .map(
+              c => `
+                <option>
+                  ${esc(c)}
+                </option>
+              `
+            )
+            .join("")
+          }
+
+        </select>
+
+      </div>
+
+
+    </div>
+
+
+    <div
+      class="actions"
+      style="margin-top:18px">
+
+      <button
+        class="btn primary"
+        onclick="saveTx('${type}')">
+
+        Guardar
+
+      </button>
+
+
+      <button
+        class="btn"
+        onclick="closeModal()">
+
+        Cancelar
+
+      </button>
+
+    </div>
+
+  `;
+
+
+  modal.classList.add("open");
+}
+
+
+function saveTx(type){
+
+  if(!data.accounts.length){
+
+    return alert(
+      "Añade primero una cuenta."
+    );
+
+  }
+
+
+  const index =
+    Number(txAccount.value);
+
+
+  const amount =
+    Math.abs(
+      Number(txAmount.value)
+      ||
+      0
+    );
+
+
+  if(!amount){
+    return;
+  }
+
+
+  data.accounts[index].balance +=
+    type === "in"
+    ?
+    amount
+    :
+    -amount;
+
+
+  data.transactions.push({
+
+    type,
+
+    amount,
+
+    category:
+      txCat.value,
+
+    date:
+      new Date().toISOString()
+
+  });
+
+
+  closeModal();
+
+  save();
+}
+
+
+/* =========================
+   SNAPSHOTS
+========================= */
+
+function snapshot(){
+
+  const t =
+    totals();
+
+
+  data.snapshots.push({
+
+    date:
+      new Date().toISOString(),
+
+    net:
+      sum(
+        Object.values(t)
+      ),
+
+    saving:
+      data.snapshots.length
+
+      ?
+
+      sum(
+        Object.values(t)
+      )
+      -
+      data.snapshots[0].net
+
+      :
+
+      sum(
+        Object.values(t)
+      ),
+
+    ...t
+
+  });
+
+
+  save();
+
+
+  alert(
+    "Snapshot guardado."
+  );
+}
+
+
+/* =========================
+   CRIPTO
+========================= */
+
+function openCrypto(){
+
+  modalContent.innerHTML = `
+
+    <h2>
+      Añadir compra de cripto
+    </h2>
+
+
+    <div class="formgrid">
+
+
+      <div class="field">
+
+        <label>
+          CoinGecko ID
+          (ej. bitcoin)
+        </label>
+
+        <input
+          id="cId"
+          placeholder="bitcoin"
+        >
+
+      </div>
+
+
+      <div class="field">
+
+        <label>
+          Nombre
+        </label>
+
+        <input
+          id="cName"
+          placeholder="Bitcoin"
+        >
+
+      </div>
+
+
+      <div class="field">
+
+        <label>
+          Cantidad de monedas
+        </label>
+
+        <input
+          id="cQty"
+          type="number"
+          step="any"
+        >
+
+      </div>
+
+
+      <div class="field">
+
+        <label>
+          Coste total de entrada (€)
+        </label>
+
+        <input
+          id="cCost"
+          type="number"
+          step="0.01"
+        >
+
+      </div>
+
+
+    </div>
+
+
+    <p class="notice">
+
+      La cantidad se guarda junto con
+      tu coste de entrada.
+
+      El valor actual se recalcula
+      con la cotización EUR de CoinGecko.
+
+    </p>
+
+
+    <div class="actions">
+
+      <button
+        class="btn primary"
+        onclick="saveCrypto()">
+
+        Guardar
+
+      </button>
+
+
+      <button
+        class="btn"
+        onclick="closeModal()">
+
+        Cancelar
+
+      </button>
+
+    </div>
+
+  `;
+
+
+  modal.classList.add("open");
+}
+
+
+function saveCrypto(){
+
+  data.crypto.push({
+
+    id:
+      cId.value
+      .trim()
+      .toLowerCase(),
+
+    name:
+      cName.value.trim()
+      ||
+      cId.value,
+
+    qty:
+      Number(cQty.value)
+      ||
+      0,
+
+    cost:
+      Number(cCost.value)
+      ||
+      0,
+
+    currentValue:
+      Number(cCost.value)
+      ||
+      0,
+
+    price:
+      0
+
+  });
+
+
+  closeModal();
+
+  save();
+
+  refreshCrypto();
+}
+
+
+async function refreshCrypto(){
+
+  if(!data.crypto.length){
+    return;
+  }
+
+
+  const ids =
+    [
+      ...new Set(
+        data.crypto
+        .map(
+          c => c.id
+        )
+        .filter(Boolean)
+      )
+    ]
+    .join(",");
+
+
+  try{
+
+    const response =
+      await fetch(
+        "https://api.coingecko.com/api/v3/simple/price?ids="
+        +
+        encodeURIComponent(ids)
+        +
+        "&vs_currencies=eur"
+      );
+
+
+    const prices =
+      await response.json();
+
+
+    data.crypto.forEach(
+      coin => {
+
+        const price =
+          prices[
+            coin.id
+          ]?.eur;
+
+
+        if(price != null){
+
+          coin.price =
+            price;
+
+          coin.currentValue =
+            coin.qty * price;
+
+        }
+
+      }
+    );
+
+
+    save();
+
+  }catch(error){
+
+    console.warn(
+      "CoinGecko no disponible",
+      error
+    );
+
+  }
+
+}
+
+
+function renderCrypto(){
+
+  cryptoList.innerHTML =
+    data.crypto.length
+
+    ?
+
+    `
+    <table class="table">
+
+      <thead>
+
+        <tr>
+
+          <th>
+            Activo
+          </th>
+
+          <th>
+            Valor
+          </th>
+
+          <th>
+            P/L
+          </th>
+
+          <th>
+            %
+          </th>
+
+        </tr>
+
+      </thead>
+
+
+      <tbody>
+
+        ${
+          data.crypto
+          .map(
+            (coin,index) => {
+
+              const pl =
+                (
+                  coin.currentValue
+                  ||
+                  coin.cost
+                )
+                -
+                coin.cost;
+
+
+              const percent =
+                coin.cost
+                ?
+                pl /
+                coin.cost *
+                100
+                :
+                0;
+
+
+              return `
+
+                <tr>
+
+                  <td>
+
+                    ${esc(coin.name)}
+
+                    <div class="notice">
+
+                      ${coin.qty}
+                      ·
+                      ${
+                        coin.price
+                        ?
+                        eur(coin.price)
+                        :
+                        "sin cotización"
+                      }
+
+                    </div>
+
+                  </td>
+
+
+                  <td>
+                    ${eur(coin.currentValue)}
+                  </td>
+
+
+                  <td
+                    class="${
+                      pl >= 0
+                      ?
+                      "positive"
+                      :
+                      "negative"
+                    }">
+
+                    ${eur(pl)}
+
+                  </td>
+
+
+                  <td
+                    class="${
+                      percent >= 0
+                      ?
+                      "positive"
+                      :
+                      "negative"
+                    }">
+
+                    ${percent.toFixed(2)}%
+
+                  </td>
+
+                </tr>
+
+              `;
+
+            }
+          )
+          .join("")
+        }
+
+      </tbody>
+
+    </table>
+    `
+
+    :
+
+    `
+      <div class="empty">
+
+        No hay compras de cripto
+        registradas.
+
+      </div>
+    `;
+}
+
+
+/* =========================
+   GRAFICAS
+========================= */
+
+function drawCharts(){
+
+  const snapshots =
+    data.snapshots;
+
+
+  chart(
+    "wealthChart",
+    snapshots.map(
+      x => x.net
+    )
+  );
+
+
+  chart(
+    "savingChart",
+    snapshots.map(
+      x => x.saving
+    )
+  );
+
+
+  chart(
+    "allocationChart",
+    snapshots.map(
+      x => x.net
+    ),
+    true
+  );
+
+
+  const average =
+    snapshots.length > 1
+
+    ?
+
+    (
+      snapshots.at(-1).net
+      -
+      snapshots[0].net
+    )
+    /
+    (
+      snapshots.length - 1
+    )
+
+    :
+    0;
+
+
+  projection.textContent =
+
+    snapshots.length
+
+    ?
+
+    `6 meses: ${
+      eur(
+        snapshots.at(-1).net
+        +
+        average * 6
+      )
+    }
+    ·
+    12 meses: ${
+      eur(
+        snapshots.at(-1).net
+        +
+        average * 12
+      )
+    }`
+
+    :
+
+    "Necesitas al menos dos snapshots.";
+}
+
+
+function chart(
+  id,
+  values,
+  stack = false
+){
+
+  const canvas =
+    document.getElementById(id);
+
+
+  const context =
+    canvas.getContext("2d");
+
+
+  const width =
+    canvas.width =
+      canvas.clientWidth * 2;
+
+
+  const height =
+    canvas.height =
+      260 * 2;
+
+
+  context.clearRect(
+    0,
+    0,
+    width,
+    height
+  );
+
+
+  context.scale(
+    2,
+    2
+  );
+
+
+  const W =
+    canvas.clientWidth;
+
+
+  const H =
+    260;
+
+
+  const padding =
+    30;
+
+
+  if(!values.length){
+
+    context.fillStyle =
+      "#9298a1";
+
+    context.font =
+      "13px sans-serif";
+
+    context.fillText(
+      "Sin datos suficientes.",
+      padding,
+      40
+    );
+
+    return;
+  }
+
+
+  const max =
+    Math.max(
+      ...values,
+      1
+    );
+
+
+  const min =
+    Math.min(
+      ...values,
+      0
+    );
+
+
+  context.strokeStyle =
+    "#2b2f34";
+
+
+  context.beginPath();
+
+  context.moveTo(
+    padding,
+    10
+  );
+
+  context.lineTo(
+    padding,
+    H - 25
+  );
+
+  context.lineTo(
+    W - 10,
+    H - 25
+  );
+
+  context.stroke();
+
+
+  context.strokeStyle =
+    "#b8c0ca";
+
+  context.lineWidth =
+    2;
+
+
+  context.beginPath();
+
+
+  values.forEach(
+    (value,index) => {
+
+      const x =
+        padding
+        +
+        (
+          W -
+          padding -
+          15
+        )
+        *
+        (
+          index /
+          Math.max(
+            values.length - 1,
+            1
+          )
+        );
+
+
+      const y =
+        H -
+        25
+        -
+        (
+          (
+            value - min
+          )
+          /
+          (
+            max - min || 1
+          )
+        )
+        *
+        (
+          H - 45
+        );
+
+
+      if(index){
+        context.lineTo(x,y);
+      }else{
+        context.moveTo(x,y);
+      }
+
+    }
+  );
+
+
+  context.stroke();
+
+
+  context.lineWidth =
+    1;
+
+
+  context.fillStyle =
+    "#9298a1";
+
+
+  context.font =
+    "11px sans-serif";
+
+
+  context.fillText(
+    eur(max),
+    padding + 4,
+    20
+  );
+
+
+  context.fillText(
+    eur(min),
+    padding + 4,
+    H - 30
+  );
+}
+
+
+/* =========================
+   CATEGORIAS
+========================= */
+
+function renderCategories(){
+
+  categories.innerHTML =
+    data.categories
+    .map(
+      (category,index) => `
+
+        <span
+          class="pill"
+          style="
+            display:inline-block;
+            margin:0 5px 5px 0
+          ">
+
+          ${esc(category)}
+
+          <button
+            style="
+              background:none;
+              border:0;
+              color:#999
+            "
+            onclick="deleteCategory(${index})">
+
+            ×
+
+          </button>
+
+        </span>
+
+      `
+    )
+    .join("");
+}
+
+
+function addCategory(){
+
+  const value =
+    newCat.value.trim();
+
+
+  if(
+    value &&
+    !data.categories.includes(value)
+  ){
+
+    data.categories.push(value);
+
+    newCat.value = "";
+
+    save();
+  }
+}
+
+
+function deleteCategory(index){
+
+  if(
+    confirm(
+      "¿Eliminar categoría?"
+    )
+  ){
+
+    data.categories.splice(
+      index,
+      1
+    );
+
+    save();
+  }
+}
+
+
+/* =========================
+   MODAL
+========================= */
+
+function closeModal(){
+
+  modal.classList.remove(
+    "open"
+  );
+
+}
+
+
+/* =========================
+   SEGURIDAD HTML
+========================= */
+
+function esc(value){
+
+  return String(
+    value ?? ""
+  )
+  .replace(
+    /[&<>"']/g,
+    character => ({
+
+      "&":"&amp;",
+      "<":"&lt;",
+      ">":"&gt;",
+      '"':"&quot;",
+      "'":"&#039;"
+
+    })[character]
+  );
+
+}
+
+
+/* =========================
+   EXPORTAR
+========================= */
+
+function exportData(){
+
+  const link =
+    document.createElement("a");
+
+
+  link.href =
+    URL.createObjectURL(
+      new Blob(
+        [
+          JSON.stringify(
+            data,
+            null,
+            2
+          )
+        ],
+        {
+          type:
+            "application/json"
+        }
+      )
+    );
+
+
+  link.download =
+    "patrimonio-backup.json";
+
+
+  link.click();
+}
+
+
+/* =========================
+   IMPORTAR
+========================= */
+
+function importData(event){
+
+  const file =
+    event.target.files[0];
+
+
+  if(!file){
+    return;
+  }
+
+
+  const reader =
+    new FileReader();
+
+
+  reader.onload = () => {
+
+    try{
+
+      data =
+        JSON.parse(
+          reader.result
+        );
+
+
+      save();
+
+
+      alert(
+        "Datos importados."
+      );
+
+    }catch{
+
+      alert(
+        "Archivo no válido."
+      );
+
+    }
+
+  };
+
+
+  reader.readAsText(file);
+}
+
+
+/* =========================
+   BORRAR DATOS
+========================= */
+
+function resetData(){
+
+  if(
+    confirm(
+      "Esto borrará todos los datos guardados en este navegador. ¿Continuar?"
+    )
+  ){
+
+    localStorage.removeItem(
+      KEY
+    );
+
+    location.reload();
+  }
+
+}
+
+
+/* =========================
+   NAVEGACION
+========================= */
+
+document
+.querySelectorAll("nav button")
+.forEach(button => {
+
+  button.onclick = () => {
+
+    document
+    .querySelectorAll(
+      "nav button"
+    )
+    .forEach(
+      item =>
+      item.classList.remove(
+        "active"
+      )
+    );
+
+
+    button.classList.add(
+      "active"
+    );
+
+
+    document
+    .querySelectorAll(
+      ".view"
+    )
+    .forEach(
+      view =>
+      view.classList.remove(
+        "active"
+      )
+    );
+
+
+    document
+    .getElementById(
+      button.dataset.view
+    )
+    .classList.add(
+      "active"
+    );
+
+
+    if(
+      button.dataset.view ===
+      "analysis"
+    ){
+
+      drawCharts();
+
+    }
+
+  };
+
+});
+
+
+/* =========================
+   INICIO
+========================= */
+
+render();
+
+refreshCrypto();
+
+</script>
+
+</body>
+</html>
